@@ -134,178 +134,55 @@ def _is_separating_line(row):
 def _pipe_segment_with_colons(align, colwidth):
     """Return a segment of a horizontal line with optional colons which
     indicate column's alignment (as in `pipe` output format)."""
-    w = colwidth
-    if align in ["right", "decimal"]:
-        return ("-" * (w - 1)) + ":"
-    elif align == "center":
-        return ":" + ("-" * (w - 2)) + ":"
-    elif align == "left":
-        return ":" + ("-" * (w - 1))
-    else:
-        return "-" * w
+    pass
 
 
 def _pipe_line_with_colons(colwidths, colaligns):
     """Return a horizontal line with optional colons to indicate column's
     alignment (as in `pipe` output format)."""
-    if not colaligns:  # e.g. printing an empty data frame (github issue #15)
-        colaligns = [""] * len(colwidths)
-    segments = "|".join(_pipe_segment_with_colons(a, w) for a, w in zip(colaligns, colwidths))
-    return f"|{segments}|"
+    pass
 
 
 def _grid_segment_with_colons(colwidth, align):
     """Return a segment of a horizontal line with optional colons which indicate
     column's alignment in a grid table."""
-    width = colwidth
-    if align == "right":
-        return ("=" * (width - 1)) + ":"
-    elif align == "center":
-        return ":" + ("=" * (width - 2)) + ":"
-    elif align == "left":
-        return ":" + ("=" * (width - 1))
-    else:
-        return "=" * width
+    pass
 
 
 def _grid_line_with_colons(colwidths, colaligns):
     """Return a horizontal line with optional colons to indicate column's alignment
     in a grid table."""
-    if not colaligns:
-        colaligns = [""] * len(colwidths)
-    segments = "+".join(_grid_segment_with_colons(w, a) for a, w in zip(colaligns, colwidths))
-    return f"+{segments}+"
+    pass
 
 
 def _mediawiki_row_with_attrs(separator, cell_values, colwidths, colaligns):
-    alignment = {
-        "left": "",
-        "right": 'style="text-align: right;"| ',
-        "center": 'style="text-align: center;"| ',
-        "decimal": 'style="text-align: right;"| ',
-    }
-    # hard-coded padding _around_ align attribute and value together
-    # rather than padding parameter which affects only the value
-    values_with_attrs = [
-        " " + alignment.get(a, "") + c + " " for c, a in zip(cell_values, colaligns)
-    ]
-    colsep = separator * 2
-    return (separator + colsep.join(values_with_attrs)).rstrip()
+    pass
 
 
 def _textile_row_with_attrs(cell_values, colwidths, colaligns):
-    cell_values[0] += " "
-    alignment = {"left": "<.", "right": ">.", "center": "=.", "decimal": ">."}
-    values = "|".join(alignment.get(a, "") + v for a, v in zip(colaligns, cell_values))
-    return f"|{values}|"
+    pass
 
 
 def _html_begin_table_without_header(colwidths_ignore, colaligns_ignore):
     # this table header will be suppressed if there is a header row
-    return "<table>\n<tbody>"
+    pass
 
 
 def _html_row_with_attrs(celltag, unsafe, cell_values, colwidths, colaligns):
-    alignment = {
-        "left": ' style="text-align: left;"',
-        "right": ' style="text-align: right;"',
-        "center": ' style="text-align: center;"',
-        "decimal": ' style="text-align: right;"',
-    }
-    if unsafe:
-        values_with_attrs = [
-            "<{0}{1}>{2}</{0}>".format(celltag, alignment.get(a, ""), c)
-            for c, a in zip(cell_values, colaligns)
-        ]
-    else:
-        values_with_attrs = [
-            "<{0}{1}>{2}</{0}>".format(celltag, alignment.get(a, ""), htmlescape(c))
-            for c, a in zip(cell_values, colaligns)
-        ]
-    rowhtml = "<tr>{}</tr>".format("".join(values_with_attrs).rstrip())
-    if celltag == "th":  # it's a header row, create a new table header
-        rowhtml = f"<table>\n<thead>\n{rowhtml}\n</thead>\n<tbody>"
-    return rowhtml
+    pass
 
 
 def _moin_row_with_attrs(celltag, cell_values, colwidths, colaligns, header=""):
-    alignment = {
-        "left": '<style="text-align: left;">',
-        "right": '<style="text-align: right;">',
-        "center": '<style="text-align: center;">',
-        "decimal": '<style="text-align: right;">',
-    }
-    values_with_attrs = [
-        "{}{} {} ".format(celltag, alignment.get(a, ""), header + c + header)
-        for c, a in zip(cell_values, colaligns)
-    ]
-    return "".join(values_with_attrs) + "||"
+    pass
 
 
 def _latex_line_begin_tabular(colwidths, colaligns, booktabs=False, longtable=False):
-    alignment = {"left": "l", "right": "r", "center": "c", "decimal": "r"}
-    tabular_columns_fmt = "".join([alignment.get(a, "l") for a in colaligns])
-    return "\n".join(
-        [
-            ("\\begin{tabular}{" if not longtable else "\\begin{longtable}{")
-            + tabular_columns_fmt
-            + "}",
-            "\\toprule" if booktabs else "\\hline",
-        ]
-    )
+    pass
 
 
 def _asciidoc_row(is_header, *args):
     """handle header and data rows for asciidoc format"""
-
-    def make_header_line(is_header, colwidths, colaligns):
-        # generate the column specifiers
-
-        alignment = {"left": "<", "right": ">", "center": "^", "decimal": ">"}
-        # use the column widths generated by tabulate for the asciidoc column width specifiers
-        asciidoc_alignments = zip(colwidths, [alignment[colalign] for colalign in colaligns])
-        asciidoc_column_specifiers = [f"{align}{width:d}" for width, align in asciidoc_alignments]
-        header_list = ['cols="' + (",".join(asciidoc_column_specifiers)) + '"']
-
-        # generate the list of options (currently only "header")
-        options_list = []
-
-        if is_header:
-            options_list.append("header")
-
-        if options_list:
-            options_list = ",".join(options_list)
-            header_list.append(f'options="{options_list}"')
-
-        # generate the list of entries in the table header field
-
-        line = "[{}]\n|====".format(",".join(header_list))
-        return line.rstrip()
-
-    if len(args) == 2:
-        # two arguments are passed if called in the context of aboveline
-        # print the table header with column widths and optional header tag
-        line = make_header_line(False, *args)
-        return line.rstrip()
-
-    elif len(args) == 3:
-        # three arguments are passed if called in the context of dataline or headerline
-        # print the table line and make the aboveline if it is a header
-
-        cell_values, colwidths, colaligns = args
-        data_line = "|" + "|".join(cell_values)
-
-        if is_header:
-            line = make_header_line(True, colwidths, colaligns) + "\n" + data_line
-            return line.rstrip()
-        else:
-            return data_line.rstrip()
-
-    else:
-        raise ValueError(
-            "_asciidoc_row() requires two (colwidths, colaligns) "
-            "or three (cell_values, colwidths, colaligns) arguments) "
-        )
+    pass
 
 
 LATEX_ESCAPE_RULES = {
@@ -1071,7 +948,7 @@ def _padboth(width, s):
 
 
 def _padnone(ignore_width, s):
-    return s
+    pass
 
 
 def _strip_ansi(s):
@@ -1101,23 +978,7 @@ def _visible_width(s):
     (5, 5)
 
     """
-    # optional wide-character support
-    if wcwidth is not None and WIDE_CHARS_MODE:
-        # when already a string, it could contain terminal sequences,
-        # wcwidth >= 0.3.0 handles ANSI codes internally,
-        if hasattr(wcwidth, "width"):
-            return wcwidth.width(str(s))
-        # while previous versions need them stripped first.
-        if isinstance(s, (str, bytes)):
-            return wcwidth.wcswidth(_strip_ansi(str(s)))
-
-        # Otherwise, coerce to string, guaranteed to be without any control codes,
-        # we can use wcswidth() directly.
-        return wcwidth.wcswidth(str(s))
-    if isinstance(s, (str, bytes)):
-        return len(_strip_ansi(s))
-    else:
-        return len(str(s))
+    pass
 
 
 def _is_multiline(s):
@@ -1253,24 +1114,7 @@ def _align_column(
 
 
 def _more_generic(type1, type2):
-    types = {
-        type(None): 0,
-        bool: 1,
-        int: 2,
-        float: 3,
-        bytes: 4,
-        str: 5,
-    }
-    invtypes = {
-        5: str,
-        4: bytes,
-        3: float,
-        2: int,
-        1: bool,
-        0: type(None),
-    }
-    moregeneric = max(types.get(type1, 5), types.get(type2, 5))
-    return invtypes[moregeneric]
+    pass
 
 
 def _column_type(strings, has_invisible=True, numparse=True):
@@ -1688,9 +1532,7 @@ def _to_str(s, encoding="utf8", errors="ignore"):
     "'42'"
 
     """
-    if isinstance(s, bytes):
-        return s.decode(encoding=encoding, errors=errors)
-    return str(s)
+    pass
 
 
 def tabulate(
@@ -2494,14 +2336,7 @@ def _expand_iterable(original, num_desired, default):
 
 
 def _pad_row(cells, padding):
-    if cells:
-        if cells == SEPARATING_LINE:
-            return SEPARATING_LINE
-        pad = " " * padding
-        padded_cells = [pad + cell + pad for cell in cells]
-        return padded_cells
-    else:
-        return cells
+    pass
 
 
 def _build_simple_row(padded_cells: list[list], rowfmt: DataRow) -> str:
@@ -2514,7 +2349,7 @@ def _build_simple_row(padded_cells: list[list], rowfmt: DataRow) -> str:
     if escape_map:
 
         def escape_char(c):
-            return escape_map.get(c, c)
+            pass
 
         escaped_cells = ["".join(map(escape_char, cell)) for cell in padded_cells]
     else:
@@ -2530,52 +2365,22 @@ def _build_row(
     rowfmt: DataRow | Callable,
 ) -> str:
     "Return a string which represents a row of data cells."
-    if not rowfmt:
-        return None
-    if callable(rowfmt):
-        return rowfmt(padded_cells, colwidths, colaligns)
-    else:
-        return _build_simple_row(padded_cells, rowfmt)
+    pass
 
 
 def _append_basic_row(lines, padded_cells, colwidths, colaligns, rowfmt, rowalign=None):
     # NOTE: rowalign is ignored and exists for api compatibility with _append_multiline_row
-    lines.append(_build_row(padded_cells, colwidths, colaligns, rowfmt))
-    return lines
+    pass
 
 
 def _align_cell_veritically(text_lines, num_lines, column_width, row_alignment):
-    delta_lines = num_lines - len(text_lines)
-    blank = [" " * column_width]
-    if row_alignment == "bottom":
-        return blank * delta_lines + text_lines
-    elif row_alignment == "center":
-        top_delta = delta_lines // 2
-        bottom_delta = delta_lines - top_delta
-        return top_delta * blank + text_lines + bottom_delta * blank
-    else:
-        return text_lines + blank * delta_lines
+    pass
 
 
 def _append_multiline_row(
     lines, padded_multiline_cells, padded_widths, colaligns, rowfmt, pad, rowalign=None
 ):
-    colwidths = [w - 2 * pad for w in padded_widths]
-    cells_lines = [c.splitlines() for c in padded_multiline_cells]
-    nlines = max(map(len, cells_lines))  # number of lines in the row
-    # vertically pad cells where some lines are missing
-    # cells_lines = [
-    #     (cl + [" " * w] * (nlines - len(cl))) for cl, w in zip(cells_lines, colwidths)
-    # ]
-
-    cells_lines = [
-        _align_cell_veritically(cl, nlines, w, rowalign) for cl, w in zip(cells_lines, colwidths)
-    ]
-    lines_cells = [[cl[i] for cl in cells_lines] for i in range(nlines)]
-    for ln in lines_cells:
-        padded_ln = _pad_row(ln, pad)
-        _append_basic_row(lines, padded_ln, colwidths, colaligns, rowfmt)
-    return lines
+    pass
 
 
 def _build_line(colwidths, colaligns, linefmt):
@@ -2601,12 +2406,12 @@ class JupyterHTMLStr(str):
     displays the HTML table"""
 
     def _repr_html_(self):
-        return self
+        pass
 
     @property
     def str(self):
         """add a .str property so that the raw string is still accessible"""
-        return self
+        pass
 
 
 def _format_table(
@@ -2704,11 +2509,7 @@ class _CustomTextWrap(textwrap.TextWrapper):
     def _len(item):
         """Custom len that gets console column width for wide
         and non-wide characters as well as ignores color codes"""
-        stripped = _strip_ansi(item)
-        if wcwidth:
-            return wcwidth.wcswidth(stripped)
-        else:
-            return len(stripped)
+        pass
 
     def _update_lines(self, lines, new_line):
         """Adds a new line to the list of lines the text is being wrapped into
@@ -2716,24 +2517,7 @@ class _CustomTextWrap(textwrap.TextWrapper):
         as add any colors from previous lines order to preserve the same formatting
         as a single unwrapped string.
         """
-        code_matches = list(_ansi_codes.finditer(new_line))
-        color_codes = [code.string[code.span()[0] : code.span()[1]] for code in code_matches]
-
-        # Add color codes from earlier in the unwrapped line, and then track any new ones we add.
-        new_line = "".join(self._active_codes) + new_line
-
-        for code in color_codes:
-            if code != _ansi_color_reset_code:
-                self._active_codes.append(code)
-            else:  # A single reset code resets everything
-                self._active_codes = []
-
-        # Always ensure each line is color terminated if any colors are
-        # still active, otherwise colors will bleed into other cells on the console
-        if len(self._active_codes) > 0:
-            new_line = new_line + _ansi_color_reset_code
-
-        lines.append(new_line)
+        pass
 
     def _handle_long_word(self, reversed_chunks, cur_line, cur_len, width):
         """_handle_long_word(chunks : [string],
@@ -2742,46 +2526,7 @@ class _CustomTextWrap(textwrap.TextWrapper):
         Handle a chunk of text (most likely a word, not whitespace) that
         is too long to fit in any line.
         """
-        # Figure out when indent is larger than the specified width, and make
-        # sure at least one character is stripped off on every pass
-        if width < 1:
-            space_left = 1
-        else:
-            space_left = width - cur_len
-
-        # If we're allowed to break long words, then do so: put as much
-        # of the next chunk onto the current line as will fit.
-        if self.break_long_words and space_left > 0:
-            # Tabulate Custom: Build the string up piece-by-piece in order to
-            # take each charcter's width into account
-            chunk = reversed_chunks[-1]
-            i = 1
-            # Only count printable characters, so strip_ansi first, index later.
-            stripped_chunk = _strip_ansi(chunk)
-            while i <= len(stripped_chunk) and self._len(stripped_chunk[:i]) <= space_left:
-                i = i + 1
-            # Always consume at least one character so _wrap_chunks makes
-            # progress even when the first character is wider than space_left
-            # (e.g. a 2-column CJK char in a 1-column-wide slot).
-            i = max(i, 2)
-            # Consider escape codes when breaking words up
-            total_escape_len = 0
-            last_group = 0
-            if _ansi_codes.search(chunk) is not None:
-                for group, _, _, _ in _ansi_codes.findall(chunk):
-                    escape_len = len(group)
-                    if group in chunk[last_group : i + total_escape_len + escape_len - 1]:
-                        total_escape_len += escape_len
-                        found = _ansi_codes.search(chunk[last_group:])
-                        last_group += found.end()
-            cur_line.append(chunk[: i + total_escape_len - 1])
-            reversed_chunks[-1] = chunk[i + total_escape_len - 1 :]
-
-        # Otherwise, we have to preserve the long word intact.  Only add
-        # it to the current line if there's nothing already there --
-        # that minimizes how much we violate the width constraint.
-        elif not cur_line:
-            cur_line.append(reversed_chunks.pop())
+        pass
 
         # If we're not allowed to break long words, and there's already
         # text on the current line, do nothing.  Next time through the
@@ -2801,97 +2546,7 @@ class _CustomTextWrap(textwrap.TextWrapper):
         Whitespace chunks will be removed from the beginning and end of
         lines, but apart from that whitespace is preserved.
         """
-        lines = []
-        if self.width <= 0:
-            raise ValueError(f"invalid width {self.width!r} (must be > 0)")
-        if self.max_lines is not None:
-            if self.max_lines > 1:
-                indent = self.subsequent_indent
-            else:
-                indent = self.initial_indent
-            if self._len(indent) + self._len(self.placeholder.lstrip()) > self.width:
-                raise ValueError("placeholder too large for max width")
-
-        # Arrange in reverse order so items can be efficiently popped
-        # from a stack of chucks.
-        chunks.reverse()
-
-        while chunks:
-            # Start the list of chunks that will make up the current line.
-            # cur_len is just the length of all the chunks in cur_line.
-            cur_line = []
-            cur_len = 0
-
-            # Figure out which static string will prefix this line.
-            if lines:
-                indent = self.subsequent_indent
-            else:
-                indent = self.initial_indent
-
-            # Maximum width for this line.
-            width = self.width - self._len(indent)
-
-            # First chunk on line is whitespace -- drop it, unless this
-            # is the very beginning of the text (ie. no lines started yet).
-            if self.drop_whitespace and chunks[-1].strip() == "" and lines:
-                del chunks[-1]
-
-            while chunks:
-                chunk_len = self._len(chunks[-1])
-
-                # Can at least squeeze this chunk onto the current line.
-                if cur_len + chunk_len <= width:
-                    cur_line.append(chunks.pop())
-                    cur_len += chunk_len
-
-                # Nope, this line is full.
-                else:
-                    break
-
-            # The current line is full, and the next chunk is too big to
-            # fit on *any* line (not just this one).
-            if chunks and self._len(chunks[-1]) > width:
-                self._handle_long_word(chunks, cur_line, cur_len, width)
-                cur_len = sum(map(self._len, cur_line))
-
-            # If the last chunk on this line is all whitespace, drop it.
-            if self.drop_whitespace and cur_line and cur_line[-1].strip() == "":
-                cur_len -= self._len(cur_line[-1])
-                del cur_line[-1]
-
-            if cur_line:
-                if (
-                    self.max_lines is None
-                    or len(lines) + 1 < self.max_lines
-                    or (
-                        not chunks
-                        or self.drop_whitespace
-                        and len(chunks) == 1
-                        and not chunks[0].strip()
-                    )
-                    and cur_len <= width
-                ):
-                    # Convert current line back to a string and store it in
-                    # list of all lines (return value).
-                    self._update_lines(lines, indent + "".join(cur_line))
-                else:
-                    while cur_line:
-                        if cur_line[-1].strip() and cur_len + self._len(self.placeholder) <= width:
-                            cur_line.append(self.placeholder)
-                            self._update_lines(lines, indent + "".join(cur_line))
-                            break
-                        cur_len -= self._len(cur_line[-1])
-                        del cur_line[-1]
-                    else:
-                        if lines:
-                            prev_line = lines[-1].rstrip()
-                            if self._len(prev_line) + self._len(self.placeholder) <= self.width:
-                                lines[-1] = prev_line + self.placeholder
-                                break
-                        self._update_lines(lines, indent + self.placeholder.lstrip())
-                    break
-
-        return lines
+        pass
 
 
 if __name__ == "__main__":

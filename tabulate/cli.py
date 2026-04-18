@@ -179,25 +179,15 @@ def _main():
 
 
 def _read_rsv_file(fobject, sep):
-    rows = fobject.readlines()
-    table = [re.split(sep, r.rstrip()) for r in rows if r.strip()]
-    return table
+    pass
 
 
 def _read_jsonl_file(fobject):
-    import json
-
-    rows: list[str] = fobject.readlines()
-    table = [json.loads(row) for row in rows]
-    return table
+    pass
 
 
 def _read_csv_file(fobject):
-    import csv
-
-    reader = csv.reader(fobject, dialect="excel")
-    table = [list(row) for row in reader]
-    return table
+    pass
 
 
 def _open_and_pprint_file(reader, f, *args, **kwargs):
